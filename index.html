@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WFCrypto — Fast Investments</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --white: #ffffff;
+    --muted: rgba(255,255,255,0.45);
+    --border: rgba(255,255,255,0.1);
+    --green: #10b981;
+    --red: #ef4444;
+    --gold: #f0b429;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    font-family: 'Inter', system-ui, sans-serif;
+    overflow-x: hidden;
+    background: #06060f;
+  }
+
+  .bg {
+    position: fixed; inset: 0; z-index: 0;
+    background-image: url('https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1920&q=85');
+    background-size: cover;
+    background-position: center 30%;
+  }
+  .bg::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(4,4,18,0.82) 0%,
+      rgba(4,4,18,0.68) 40%,
+      rgba(4,4,18,0.80) 70%,
+      rgba(4,4,18,0.97) 100%
+    );
+  }
+
+  .grid-overlay {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(99,102,241,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(99,102,241,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridShift 22s linear infinite;
+  }
+  @keyframes gridShift {
+    from { background-position: 0 0; }
+    to   { background-position: 60px 60px; }
+  }
+
+  .orb {
+    position: fixed; border-radius: 50%;
+    filter: blur(110px); pointer-events: none; z-index: 1;
+    animation: orbPulse ease-in-out infinite alternate;
+  }
+  .orb1 { width:580px; height:480px; left:-120px; top:-80px;
+    background: radial-gradient(ellipse, rgba(99,102,241,0.13) 0%, transparent 70%);
+    animation-duration: 9s; }
+  .orb2 { width:660px; height:560px; right:-180px; bottom:-120px;
+    background: radial-gradient(ellipse, rgba(16,185,129,0.09) 0%, transparent 70%);
+    animation-duration: 12s; animation-delay:-5s; }
+  .orb3 { width:380px; height:380px; left:48%; top:44%; transform:translate(-50%,-50%);
+    background: radial-gradient(ellipse, rgba(240,180,41,0.05) 0%, transparent 70%);
+    animation-duration: 15s; animation-delay:-8s; }
+  @keyframes orbPulse {
+    from { opacity:.5; transform:scale(1); }
+    to   { opacity:1;  transform:scale(1.1); }
+  }
+
+  .ticker-wrap {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+    height: 32px;
+    background: rgba(4,4,18,0.9);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    overflow: hidden; display: flex; align-items: center;
+  }
+  .ticker-track {
+    display: flex; gap: 52px;
+    animation: tickScroll 32s linear infinite;
+    white-space: nowrap; padding-left: 100%;
+  }
+  @keyframes tickScroll {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+  .tick {
+    font-size: 11px; font-weight: 500; letter-spacing: .04em;
+    display: flex; align-items: center; gap: 7px;
+    color: rgba(255,255,255,0.48);
+  }
+  .tick .sym { color: rgba(255,255,255,0.82); font-weight: 600; }
+  .tick .up  { color: var(--green); }
+  .tick .dn  { color: var(--red); }
+
+  .page {
+    position: relative; z-index: 10;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    padding-top: 32px;
+  }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 44px;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 9px;
+    font-size: 17px; font-weight: 700; letter-spacing: -0.02em; color: var(--white);
+  }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(135deg, #6366f1, #10b981);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800; color: white;
+  }
+  .logo-sub { opacity: .4; font-weight: 400; }
+
+  .soc-row { display: flex; gap: 8px; }
+  .soc {
+    display: flex; align-items: center; gap: 7px;
+    padding: 8px 16px; border-radius: 100px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.04);
+    color: rgba(255,255,255,0.5);
+    text-decoration: none; font-size: 12.5px; font-weight: 500;
+    backdrop-filter: blur(12px);
+    transition: all .22s ease;
+  }
+  .soc svg { width: 14px; height: 14px; flex-shrink: 0; }
+  .soc:hover {
+    border-color: rgba(255,255,255,0.25);
+    color: var(--white);
+    background: rgba(255,255,255,0.08);
+    transform: translateY(-1px);
+  }
+
+  main {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 0 24px 120px;
+    text-align: center;
+  }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 16px; border-radius: 100px;
+    border: 1px solid rgba(16,185,129,0.3);
+    background: rgba(16,185,129,0.08);
+    font-size: 11.5px; font-weight: 600; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--green);
+    margin-bottom: 30px;
+    opacity: 0; transform: translateY(12px);
+    animation: slideUp .65s cubic-bezier(.22,1,.36,1) .25s forwards;
+  }
+  .eyebrow-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green); box-shadow: 0 0 8px var(--green);
+    animation: dotPing 2s ease-in-out infinite;
+  }
+  @keyframes dotPing {
+    0%,100% { opacity:1; transform:scale(1); }
+    50%      { opacity:.5; transform:scale(.7); }
+  }
+
+  .headline { max-width: 780px; margin-bottom: 22px; }
+  .hl {
+    display: block;
+    font-size: clamp(38px, 6.8vw, 76px);
+    font-weight: 800; letter-spacing: -0.045em; line-height: 1.06;
+    color: var(--white);
+    opacity: 0; transform: translateY(24px);
+  }
+  .hl:nth-child(1) { animation: slideUp .75s cubic-bezier(.22,1,.36,1) .5s forwards; }
+  .hl:nth-child(2) { animation: slideUp .75s cubic-bezier(.22,1,.36,1) .68s forwards; }
+  .hl:nth-child(3) { animation: slideUp .75s cubic-bezier(.22,1,.36,1) .86s forwards; }
+  .hl .grad {
+    background: linear-gradient(90deg, #a5b4fc 0%, #6ee7b7 55%, #fde68a 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+
+  .sub {
+    font-size: clamp(14px, 1.8vw, 17px);
+    color: rgba(255,255,255,0.4); font-weight: 400; line-height: 1.65;
+    max-width: 420px; margin: 0 auto 50px;
+    opacity: 0; transform: translateY(14px);
+    animation: slideUp .7s cubic-bezier(.22,1,.36,1) 1.05s forwards;
+  }
+
+  @keyframes slideUp { to { opacity:1; transform:translateY(0); } }
+
+  .btns {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center;
+    opacity: 0; transform: translateY(12px);
+    animation: slideUp .7s cubic-bezier(.22,1,.36,1) 1.22s forwards;
+  }
+
+  .btn-white {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 17px 46px; border-radius: 100px;
+    background: var(--white); color: #06060f;
+    font-size: 15px; font-weight: 700;
+    font-family: 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.01em;
+    cursor: pointer; text-decoration: none; border: none;
+    position: relative; overflow: hidden;
+    transition: transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .3s ease;
+    box-shadow: 0 4px 28px rgba(255,255,255,0.14), 0 1px 4px rgba(0,0,0,.35);
+  }
+  .btn-white::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.42), transparent);
+    transform: translateX(-100%); transition: transform .55s ease;
+  }
+  .btn-white:hover::before { transform: translateX(100%); }
+  .btn-white:hover {
+    transform: scale(1.06) translateY(-2px);
+    box-shadow: 0 10px 44px rgba(255,255,255,0.25), 0 2px 8px rgba(0,0,0,.4);
+  }
+  .btn-white:active { transform: scale(.97); transition: transform .08s; }
+  .arr {
+    font-size: 18px; line-height: 1; display: inline-block;
+    transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+  }
+  .btn-white:hover .arr { transform: translateX(6px); }
+
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 16px 32px; border-radius: 100px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.04);
+    color: rgba(255,255,255,0.6);
+    font-size: 15px; font-weight: 500;
+    font-family: 'Inter', system-ui, sans-serif;
+    cursor: pointer; text-decoration: none;
+    backdrop-filter: blur(12px);
+    transition: all .22s ease;
+  }
+  .btn-ghost:hover {
+    border-color: rgba(255,255,255,.28);
+    color: var(--white);
+    background: rgba(255,255,255,.07);
+    transform: translateY(-1px);
+  }
+
+  .stats {
+    position: absolute; bottom: 36px;
+    left: 50%; transform: translateX(-50%);
+    display: flex;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: rgba(6,6,20,0.6);
+    backdrop-filter: blur(20px);
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: 0; animation: statsIn .9s cubic-bezier(.22,1,.36,1) 1.5s forwards;
+  }
+  @keyframes statsIn {
+    from { opacity:0; transform: translateX(-50%) translateY(20px); }
+    to   { opacity:1; transform: translateX(-50%) translateY(0); }
+  }
+  .stat {
+    padding: 14px 26px;
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .stat:last-child { border-right: none; }
+  .stat-val {
+    font-size: 19px; font-weight: 700; color: var(--white);
+    letter-spacing: -0.03em; line-height: 1;
+  }
+  .stat-val.g { color: var(--green); }
+  .stat-val.r { color: var(--red); }
+  .stat-val.y { color: var(--gold); }
+  .stat-lbl {
+    font-size: 10.5px; color: rgba(255,255,255,.3);
+    font-weight: 500; letter-spacing: .07em; text-transform: uppercase;
+  }
+
+  footer {
+    padding: 16px 44px; text-align: center;
+    font-size: 11px; color: rgba(255,255,255,.18);
+    letter-spacing: .08em; text-transform: uppercase;
+    position: relative; z-index: 10;
+  }
+
+  @media (max-width: 600px) {
+    header { padding: 14px 18px; }
+    .logo-sub { display: none; }
+    .soc .soc-lbl { display: none; }
+    .soc { padding: 9px 11px; }
+    .stats { flex-direction: column; bottom: 18px; width: calc(100% - 32px); }
+    .stat { border-right: none; border-bottom: 1px solid var(--border); padding: 10px 18px;
+            flex-direction: row; justify-content: space-between; align-items: center; }
+    .stat:last-child { border-bottom: none; }
+    footer { padding: 14px 18px; }
+  }
+  @media (max-width: 380px) {
+    .btns { flex-direction: column; }
+    .btn-white, .btn-ghost { width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div class="grid-overlay"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<!-- Ticker (тоже будет обновляться) -->
+<div class="ticker-wrap">
+  <div class="ticker-track" id="ticker-track"></div>
+</div>
+
+<div class="page">
+
+  <header>
+    <div class="logo">
+      <div class="logo-mark">WF</div>
+      WFCrypto<span class="logo-sub">&thinsp;/&thinsp;Studio</span>
+    </div>
+    <div class="soc-row">
+      <a class="soc" href="https://x.com/WFSstudio" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.737-8.835L1.999 2.25H8.08l4.262 5.638L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z"/></svg>
+        <span class="soc-lbl">X</span>
+      </a>
+      <a class="soc" href="https://t.me/WFStudio_News" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+        <span class="soc-lbl">Telegram</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <div class="eyebrow">
+      <div class="eyebrow-dot"></div>
+      Live markets · Real-time tracking
+    </div>
+
+    <div class="headline">
+      <span class="hl">Fast investments</span>
+      <span class="hl">and tracking of</span>
+      <span class="hl"><span class="grad">crypto currency</span></span>
+    </div>
+
+    <p class="sub">Monitor the market in real-time with live prices from Binance.</p>
+
+    <div class="btns">
+      <a class="btn-white" href="#" onclick="return false;">
+        <span>Start</span>
+        <span class="arr">→</span>
+      </a>
+      <a class="btn-ghost" href="#" onclick="return false;">Learn more</a>
+    </div>
+  </main>
+
+  <footer>WFCrypto &nbsp;·&nbsp; 2025 &nbsp;·&nbsp; All rights reserved</footer>
+
+</div>
+
+<!-- Stats с живыми ценами -->
+<div class="stats">
+  <div class="stat">
+    <div class="stat-val" id="btc-price">$---</div>
+    <div class="stat-lbl">BTC / USD</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val" id="eth-price">$---</div>
+    <div class="stat-lbl">ETH / USD</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val" id="sol-price">$---</div>
+    <div class="stat-lbl">SOL / USD</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val" id="doge-price">$---</div>
+    <div class="stat-lbl">DOGE / USD</div>
+  </div>
+</div>
+
+<script>
+// ========== РЕАЛЬНЫЕ ЦЕНЫ С BINANCE ==========
+
+// Список монет для отображения
+const coins = [
+  { id: 'btc-price', symbol: 'BTCUSDT', name: 'BTC' },
+  { id: 'eth-price', symbol: 'ETHUSDT', name: 'ETH' },
+  { id: 'sol-price', symbol: 'SOLUSDT', name: 'SOL' },
+  { id: 'doge-price', symbol: 'DOGEUSDT', name: 'DOGE' }
+];
+
+// Функция получения цен с Binance
+async function fetchPrices() {
+  try {
+    // Создаём массив промисов для всех монет
+    const promises = coins.map(coin => 
+      fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${coin.symbol}`)
+        .then(res => res.json())
+        .then(data => ({
+          id: coin.id,
+          price: parseFloat(data.price)
+        }))
+    );
+
+    // Ждём все ответы
+    const results = await Promise.all(promises);
+    
+    // Обновляем цены на странице
+    results.forEach(result => {
+      const element = document.getElementById(result.id);
+      if (element) {
+        const oldPrice = parseFloat(element.textContent.replace('$', '').replace(',', ''));
+        const newPrice = result.price;
+        
+        element.textContent = '$' + newPrice.toFixed(2);
+        
+        // Меняем цвет в зависимости от движения цены
+        if (!isNaN(oldPrice)) {
+          if (newPrice > oldPrice) {
+            element.style.color = 'var(--green)';
+          } else if (newPrice < oldPrice) {
+            element.style.color = 'var(--red)';
+          }
+          
+          // Возвращаем обычный цвет через 2 секунды
+          setTimeout(() => {
+            element.style.color = '';
+          }, 2000);
+        }
+      }
+    });
+
+  } catch (error) {
+    console.error('Error fetching prices:', error);
+    // Если ошибка, показываем заглушку
+    coins.forEach(coin => {
+      const element = document.getElementById(coin.id);
+      if (element && element.textContent === '$---') {
+        element.textContent = '...';
+      }
+    });
+  }
+}
+
+// Обновляем цены сразу и каждые 5 секунд
+fetchPrices();
+setInterval(fetchPrices, 5000);
+
+// ========== ТИКЕР С МОНЕТАМИ ==========
+async function updateTicker() {
+  try {
+    const tickerCoins = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'BNBUSDT', 'XRPUSDT', 'DOGEUSDT', 'ADAUSDT', 'AVAXUSDT'];
+    
+    const promises = tickerCoins.map(symbol =>
+      fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${symbol}`)
+        .then(res => res.json())
+    );
+
+    const results = await Promise.all(promises);
+    
+    const tickerTrack = document.getElementById('ticker-track');
+    
+    // Создаём дублированный список для бесконечной прокрутки
+    const tickerItems = [...results, ...results].map(item => {
+      const change = parseFloat(item.priceChangePercent);
+      const isUp = change >= 0;
+      return `
+        <div class="tick">
+          <span class="sym">${item.symbol.replace('USDT', '')}</span>
+          <span>$${parseFloat(item.lastPrice).toFixed(2)}</span>
+          <span class="${isUp ? 'up' : 'dn'}">${change > 0 ? '+' : ''}${change.toFixed(2)}%</span>
+        </div>
+      `;
+    }).join('');
+    
+    tickerTrack.innerHTML = tickerItems;
+    
+  } catch (error) {
+    console.error('Ticker error:', error);
+  }
+}
+
+updateTicker();
+setInterval(updateTicker, 10000); // обновляем тикер каждые 10 секунд
+
+// ========== ТВОИ ССЫЛКИ ==========
+// (уже прописаны в кнопках сверху)
+</script>
+</body>
+</html>
